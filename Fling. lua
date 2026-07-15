@@ -1,0 +1,37 @@
+-- Fling Mini + Loading (LocalScript)
+local p=game.Players.LocalPlayer
+local m=p:GetMouse()
+local u=game:GetService("UserInputService")
+local r=game:GetService("RunService")
+local s=Instance.new("ScreenGui",p.PlayerGui)
+local t=Instance.new("TextLabel",s)
+t.Size=UDim2.new(0,100,0,30)
+t.Position=UDim2.new(0.5,-50,0.9,0)
+t.BackgroundColor3=Color3.new(0,0,0)
+t.TextColor3=Color3.new(1,1,1)
+t.Text="[F] READY"
+t.Visible=false
+local a=false
+local c=nil
+u.InputBegan:Connect(function(i,g)
+ if g then return end
+ if i.KeyCode==Enum.KeyCode.F then
+  a=not a
+  if a then
+   local h=workspace:Raycast(p.Character.HumanoidRootPart.Position,m.UnitRay.Direction*100,{FilterType=Enum.RaycastFilterType.Blacklist,FilterDescendantsInstances={p.Character}})
+   c=h and h.Instance
+   if c then t.Text="[F] FLINGING!" t.Visible=true else a=false t.Text="[F] NO TARGET" t.Visible=true wait(.5) t.Visible=false end
+  else t.Text="[F] READY" t.Visible=false c=nil end
+ end
+end)
+r.Heartbeat:Connect(function()
+ if a and c then
+  local h=c:FindFirstChild("HumanoidRootPart")or c:FindFirstChild("RootPart")or c
+  if h and h:IsA("BasePart")then
+   local d=(p.Character.HumanoidRootPart.Position-h.Position).Unit
+   h:ApplyImpulse(d*5000)
+   h.Material=Enum.Material.Neon
+   h.Color=Color3.new(1,0,0)
+  else a=false c=nil t.Text="[F] LOST" t.Visible=true wait(.3)t.Visible=false end
+ end
+end)
